@@ -1,0 +1,102 @@
+===== 第1页内容 =====
+
+# Product Information: closeli BV100
+
+## Basic Information
+- **Brand:** closeli
+- **Model:** BV100
+- **Product Type:** Battery-powered Camera
+
+## Visual Representation
+图片：closeli BV100 白色电池摄像头
+
+## Key Feature Highlights
+The product summary highlights the following core features via icons:
+- **HD Image**
+- **Full-color Night Vision**
+- **180 Days of Battery Life**
+- **PIR Human Detection**
+- **Two-way Talk**
+- **Sound-light Alarm**
+
+## Detailed Specifications & Capabilities
+- **Rechargeable battery with up to 180 days endurance**
+- **Full-color night vision for vivid low-light imagery**
+- **AI-powered human-shape detection**
+- **Two-way talk**
+- **PIR detection with on-site siren and light warnings for proactive deterrence**
+
+## Contact
+- **Website:** www.closeli.com
+
+===== 第2页内容 =====
+
+# Product Information: Closeli BV100
+
+## Basic Info
+- **Brand:** Closeli
+- **Model:** BV100
+
+---
+
+## Detailed Specifications
+
+### Camera
+- **Image Sensor:** 1/4" CMOS
+- **Shutter Speed:** Self-adaptive shutter
+- **Lens:** 3.6mm, field of view: 66°(D), 60.7°(H), 26.7°(V)
+- **Day & Night:** IR-cut dual filter with auto-switching
+
+### Image
+- **Max. Resolution:** 1280*720
+- **Compression:** MJPEG
+- **Bit Rate:** Variable bit rate; 1 Mbps
+- **Frame Rate:** Max. 12.5 fps
+- **Night Vision:** IR light black & white night vision up to 7 m / 23 ft; White light color night vision up to 7 m / 23 ft
+- **Day/Night Mode:** IR / Full-color / Smart Switching
+- **BLC:** Supports
+- **DNR:** Digital DNR
+
+### Network
+- **Wi-Fi Standard:** IEEE802.11b, 802.11g, 802.11n
+- **Frequency Range:** 2.4 GHz ~ 2.4835 GHz
+- **Channel Bandwidth:** Supports 20 MHz
+- **Security:** WPA, WPA-PSK, WPA2, WPA2-PSK, WEP 64bit & 128bit
+- **Wi-Fi Pairing:** AP pairing
+- **Protocol:** Closeli Cloud Private Protocol
+- **Closeli App:** iOS, Android, HarmonyOS
+
+### Function
+- **Smart Alarm:** Human-shape Detection / Motion Detection / Sound Detection
+- **Two-way Talk:** Supports
+- **PIR Human Detection:** Up to 3 m / 9.8 ft
+- **Special Function:** Customizable Voice, Voice Changing, Sound-light Alarm, Siren Alarm, Privacy Protection
+- **General Function:** Heartbeat, Mirror Image, Password Protection, OTA Update
+
+### Storage
+- **Local Storage:** Micro SD Card Slot (Up to 256 GB)
+- **Cloud Storage:** Supports Event-base recording / Image storage
+
+===== 第3页内容 =====
+
+## closeli Product Information
+
+### General Specifications
+
+| Parameter | Value / Description |
+| :--- | :--- |
+| **Power Supply** | DC 5V 1A±10% |
+| **Power Interface** | Type C |
+| **Battery Capacity** | 6,700 mAh |
+| **Built-in Mic** | Yes |
+| **IP Grade** | IP65 |
+| **Operating Condition** | -10°C to 50°C (14°F to 122°F), humidity 90% or less (non-condensing) |
+| **Dimension** | 84*105*60 mm (3.30*4.13*2.36 inch) |
+| **Weight** | 166 g (without battery) |
+
+### Available Versions
+
+| Model | Version | Product Design | Max. Resolution |
+| :--- | :--- | :--- | :--- |
+| **BV100** | W0P0B2C1L1F1R0 | 图片：白色小型双摄设备 | 1280*720 |
+| **BV200** | W0P0B2C1L1F1R0 | 图片：白色小型双摄设备 | 1920*1080 |

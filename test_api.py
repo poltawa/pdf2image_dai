@@ -1,13 +1,17 @@
-import requests
-import json
 import base64
 import os
 import sys
+from openai import OpenAI
 
 # 配置信息
-ARK_API_KEY = "f7aeb2a2-a2cd-493f-b5bf-e2d7d62d75d2"
-API_URL = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
-MODEL_ID = "ep-20250922163156-rm698"
+ARK_API_KEY = "sk-f7485bee592348ce859434005dd6e117"
+MODEL_ID = "qwen3.5-flash"
+
+# 初始化 OpenAI 客户端（兼容阿里云百炼）
+client = OpenAI(
+    api_key=ARK_API_KEY,
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+)
 
 def encode_image_to_base64(image_path):
     """
@@ -21,35 +25,16 @@ def test_api_connection():
     测试API连接是否正常
     """
     try:
-        # 构建一个简单的API请求来测试连接
-        payload = {
-            "model": MODEL_ID,
-            "messages": [
-                {
-                    "content": "Hello",
-                    "role": "user"
-                }
-            ]
-        }
-        
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {ARK_API_KEY}"
-        }
-        
-        # 发送请求
         print("正在测试API连接...")
-        response = requests.post(API_URL, headers=headers, json=payload)
-        response_data = response.json()
-        
-        # 检查响应是否包含错误
-        if 'error' in response_data:
-            print(f"API连接测试失败: {response_data['error']['message']}")
-            return False
-        else:
-            print("API连接测试成功!")
-            print(f"响应内容: {response_data['choices'][0]['message']['content']}")
-            return True
+        completion = client.chat.completions.create(
+            model=MODEL_ID,
+            messages=[
+                {"role": "user", "content": "Hello，请用中文回复一句话。"}
+            ]
+        )
+        print("API连接测试成功!")
+        print(f"响应内容: {completion.choices[0].message.content}")
+        return True
     except Exception as e:
         print(f"API连接测试失败: {str(e)}")
         return False
@@ -66,16 +51,12 @@ def test_image_api(image_path):
         # 编码图片为base64
         base64_image = encode_image_to_base64(image_path)
         
-        # 构建API请求
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {ARK_API_KEY}"
-        }
-        
-        payload = {
-            "model": MODEL_ID,
-            "messages": [
+        print("正在测试图像API...")
+        completion = client.chat.completions.create(
+            model=MODEL_ID,
+            messages=[
                 {
+                    "role": "user",
                     "content": [
                         {
                             "type": "image_url",
@@ -87,23 +68,12 @@ def test_image_api(image_path):
                             "type": "text",
                             "text": "图片主要讲了什么?"
                         }
-                    ],
-                    "role": "user"
+                    ]
                 }
             ]
-        }
-        
-        # 发送请求
-        print("正在测试图像API...")
-        response = requests.post(API_URL, headers=headers, json=payload)
-        response_data = response.json()
-        
-        # 检查响应
-        if 'error' in response_data:
-            print(f"图像API测试失败: {response_data['error']['message']}")
-        else:
-            print("图像API测试成功!")
-            print(f"响应内容: {response_data['choices'][0]['message']['content']}")
+        )
+        print("图像API测试成功!")
+        print(f"响应内容: {completion.choices[0].message.content}")
     except Exception as e:
         print(f"图像API测试失败: {str(e)}")
 
@@ -122,7 +92,7 @@ def main():
         if choice == "1":
             test_api_connection()
         elif choice == "2":
-            image_path = "C:\\Users\\pangyu\\Desktop\\pdf2image\\testimage\\BF200 4G\\page_1.jpg"
+            image_path = "C:\\Users\\pangyu\\Desktop\\pdf2image_dai\\testimage\\BF200 4G\\page_1.jpg"
             test_image_api(image_path)
         elif choice == "0":
             print("程序已退出")

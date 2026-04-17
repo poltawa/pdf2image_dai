@@ -1,0 +1,126 @@
+===== 第1页内容 =====
+
+```markdown
+# Product Information: Closeli BD200
+
+## Basic Product Details
+- **Brand:** closeli
+- **Model:** BD200
+- **Product Name:** Battery-powered 4G Outdoor PTZ Camera
+- **Official Website:** www.closeli.com
+
+## Image Description
+- 图片：白色户外安装监控摄像头
+
+## Key Features Summary
+- Full HD
+- Full-color Night Vision
+- Two-way Talk
+- Human-shape Detection
+- Smart Tracking
+- Sound-light Alarm
+
+## Detailed Functionality
+- **Imaging:** Panoramic coverage with full HD image.
+- **Night Vision:** Full-color night vision for vivid low-light imagery.
+- **Audio:** Supports two-way audio talk, built-in mic.
+- **Detection:** AI-powered human-shape detection.
+- **Tracking:** Smart tracking on movements.
+- **Security:** On-site siren and light warnings for proactive deterrence.
+```
+
+===== 第2页内容 =====
+
+# Product Specification: closeli BD200
+
+## Basic Information
+- **Brand**: closeli
+- **Model**: BD200
+
+## Camera Specifications
+| Parameter | Details |
+| :--- | :--- |
+| **Image Sensor** | 1/3" CMOS |
+| **Shutter Speed** | Self-adaptive shutter |
+| **Lens** | 3.6mm, field of view: 92°(D), 80°(H), 44°(V) |
+| **PT Angle** | Pan: 355°, Tilt: 90° |
+| **Day & Night** | IR-cut dual filter with auto-switching |
+
+## Image Specifications
+| Parameter | Details |
+| :--- | :--- |
+| **Max. Resolution** | 1920*1080 |
+| **Compression** | H.264+ |
+| **Bit Rate** | Variable bit rate; 1 Mbps |
+| **Frame Rate** | Max. 12.5 fps |
+| **Night Vision** | IR light black & white night vision up to 15 m / 49 ft; White light color night vision up to 15 m / 49 ft |
+| **Day/Night Mode** | IR / Full-color |
+| **BLC** | Supports |
+| **DNR** | 3D digital DNR |
+| **WDR** | Digital WDR |
+
+## 4G Network
+| Parameter | Details |
+| :--- | :--- |
+| **Frequency Bands** | <ul><li>**IN LTE-FDD**: B1/B3/B5/B8</li><li>**IN LTE-TDD**: B34/B38/B39/B40/B41</li><li>**EU LTE-FDD**: B1/B3/B5/B7/B8/B20/B28</li><li>**LA LTE-FDD**: B2/B3/B4/B5/B7/B8/B28/B66</li></ul> |
+
+## Functions
+| Parameter | Details |
+| :--- | :--- |
+| **Smart Alarm** | Human-shape Detection / Motion Detection |
+| **Smart Tracking** | Supports |
+| **Customizable Detection Zone** | Supports |
+| **Two-way Talk** | Supports, half duplex |
+| **Special Function** | PTZ Cruise, Customizable Voice, Sound-light Alarm, Siren Alarm, Privacy Protection |
+| **General Function** | Anti-flicker, Heartbeat, Mirror Image, Password Protection, OTA Update |
+
+## PIR Sensor
+| Parameter | Details |
+| :--- | :--- |
+| **Sensing Angle** | 120° |
+| **Detection Distance** | Up to 8 m / 26 ft |
+
+===== 第3页内容 =====
+
+# Closeli Product Specifications & Versions
+
+## 1. Storage (存储)
+| Category | Details |
+| :--- | :--- |
+| **Local Storage** | Micro SD Card Slot (Up to 256 GB) |
+| **Cloud Storage** | Closeli Cloud Storage, supports event-base recording |
+
+## 2. General Specifications (一般规格)
+| Feature | Specification |
+| :--- | :--- |
+| **Power Supply** | DC 5V 2A±10% |
+| **Power Interface** | Type C |
+| **Power Consumption** | Max. 10 W |
+| **Battery Capacity** | 10,000 mAh |
+| **Standby Current** | 179 uA |
+| **Working Current** | 204 mA |
+| **Built-in Mic** | Yes |
+| **IP Grade** | IP65 |
+| **Operating Condition** | -10°C to 50°C (14°F to 122°F), humidity 90% or less (non-condensing) |
+| **Dimension** | 114*168*144 mm (4.49*6.61*5.67 inch) |
+| **Weight** | 569 g (with a 10,000 mAh lithium battery) |
+
+## 3. Optional Accessory (可选配件)
+| Item | Specification |
+| :--- | :--- |
+| **Solar Panel** | 5 w / 8 w solar panel |
+
+## 4. Available Version (可用版本)
+此表格列出了不同型号的版本配置，包括产品设计、传感器支持（PIR/AOV）、网络制式及语言。
+
+| Version | Product Design | PIR | AOV | Network | Product Language |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **W0P0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | ✓ | | Wi-Fi | English |
+| **M1P0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | ✓ | | North America 4G | English |
+| **M2P0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | ✓ | | Latin America 4G | English |
+| **M2P0B4C1L3F1R0** | 图片：白色监控摄像头支架款 | ✓ | | Latin America 4G | Spanish |
+| **M3P0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | ✓ | | Europe 4G | English |
+| **M1V0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | | ✓ | North America 4G | English |
+| **M2V0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | | ✓ | Latin America 4G | English |
+| **M2V0B4C1L3F1R0** | 图片：白色监控摄像头支架款 | | ✓ | Latin America 4G | Spanish |
+| **M3V0B4C1L1F1R0** | 图片：白色监控摄像头支架款 | | ✓ | Europe 4G | English |

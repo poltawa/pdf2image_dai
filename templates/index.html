@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF 产品信息提取</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ── header ── */
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-icon { font-size: 24px; }
+    .header h1 { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+    .header p  { font-size: 13px; color: #888; margin-top: 2px; }
+
+    /* ── container ── */
+    .container { max-width: 860px; margin: 48px auto; padding: 0 24px 80px; }
+
+    /* ── timeline ── */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, #c7d2fe, #e0e7ff);
+    }
+
+    .step { position: relative; padding-left: 60px; margin-bottom: 32px; }
+
+    .step-dot {
+      position: absolute;
+      left: 8px; top: 4px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #e2e8f0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #fff; font-weight: 700;
+      transition: all .3s;
+      z-index: 1;
+    }
+    .step.active .step-dot  { background: #4f46e5; box-shadow: 0 0 0 3px #c7d2fe; }
+    .step.done   .step-dot  { background: #22c55e; box-shadow: 0 0 0 3px #bbf7d0; }
+    .step.done   .step-dot::after { content: "✓"; font-size: 11px; }
+
+    .step-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      border: 1.5px solid #f0f0f0;
+      transition: border-color .3s;
+    }
+    .step.active .step-card { border-color: #c7d2fe; }
+    .step.done   .step-card { border-color: #bbf7d0; }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: .05em;
+      color: #6366f1; background: #eef2ff;
+      padding: 2px 8px; border-radius: 20px; margin-bottom: 6px;
+    }
+    .step.done .step-badge { color: #16a34a; background: #f0fdf4; }
+
+    .step-card h2 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #1a1a2e; }
+    .step-card.disabled { opacity: .45; pointer-events: none; }
+
+    /* ── upload area ── */
+    .upload-area {
+      border: 2px dashed #d1d5db;
+      border-radius: 10px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafbfc;
+      transition: all .2s;
+    }
+    .upload-area:hover,
+    .upload-area.dragover { border-color: #6366f1; background: #eef2ff; }
+    .upload-area .upload-icon { font-size: 36px; margin-bottom: 10px; }
+    .upload-area .main-text { font-size: 14px; color: #374151; font-weight: 500; }
+    .upload-area .sub-text  { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    input[type="file"] { display: none; }
+
+    /* ── file list ── */
+    .file-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px; background: #f8f9fb;
+      border-radius: 8px; font-size: 13px; color: #374151;
+    }
+    .file-size { margin-left: auto; color: #9ca3af; font-size: 12px; }
+
+    /* ── buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 20px; border-radius: 8px; border: none;
+      cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: all .2s;
+    }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; }
+    .btn-green { background: #22c55e; color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #16a34a; }
+    .btn-green:disabled { background: #86efac; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent; color: #4f46e5;
+      border: 1.5px solid #c7d2fe;
+    }
+    .btn-outline:hover { background: #eef2ff; }
+
+    /* ── loading ── */
+    .loading {
+      display: flex; align-items: center; gap: 10px;
+      color: #6b7280; font-size: 13px; padding: 10px 0;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid #e0e7ff;
+      border-top-color: #4f46e5;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── folder notice ── */
+    .folder-notice {
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; color: #1d4ed8; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .folder-notice code {
+      background: #dbeafe; padding: 1px 7px; border-radius: 4px;
+      font-family: "Consolas", monospace; font-size: 12px;
+    }
+
+    /* ── image grid ── */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .image-card { border-radius: 10px; overflow: hidden; border: 1px solid #e5e7eb; background: #fff; }
+    .image-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .image-card-label {
+      padding: 6px 10px; font-size: 12px; color: #6b7280;
+      background: #f9fafb; border-top: 1px solid #f3f4f6;
+    }
+
+    /* ── analyze btn row ── */
+    .action-row { margin-top: 4px; display: flex; align-items: center; gap: 14px; }
+
+    /* ── content preview ── */
+    .pdf-result { margin-bottom: 22px; }
+    .pdf-result-title {
+      font-size: 14px; font-weight: 600; color: #111827;
+      padding-bottom: 8px; margin-bottom: 10px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .page-label { font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
+    .page-content {
+      background: #f8fafc; border: 1px solid #e8ecf0;
+      border-radius: 8px; padding: 12px 14px;
+      font-size: 13px; line-height: 1.7; color: #4b5563;
+      white-space: pre-wrap; max-height: 220px; overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    /* ── download section ── */
+    .download-banner {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 1px solid #86efac; border-radius: 10px;
+      padding: 16px 20px; margin-top: 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .download-banner p { font-size: 13px; color: #166534; }
+
+    .hidden { display: none !important; }
+
+    /* ── placeholder text ── */
+    .placeholder { font-size: 13px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">📄</span>
+  <div>
+    <h1>PDF 产品信息提取工具</h1>
+    <p>上传 PDF → 自动转图 → AI 解析 → 导出 Excel</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="timeline">
+
+    <!-- ════ 步骤 1 ════ -->
+    <div class="step active" id="step1">
+      <div class="step-dot">1</div>
+      <div class="step-card" id="step1Card">
+        <span class="step-badge">STEP 01</span>
+        <h2>上传 PDF 文件</h2>
+
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">📂</div>
+          <p class="main-text">点击或拖拽 PDF 文件至此处</p>
+          <p class="sub-text">支持同时选择多个文件</p>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf" multiple />
+
+        <div class="file-list" id="fileList"></div>
+
+        <div style="margin-top:18px; display:flex; align-items:center; gap:14px;">
+          <button class="btn btn-primary" id="uploadBtn" onclick="uploadFiles()" disabled>
+            🚀 开始上传并转换
+          </button>
+          <div id="uploadLoading" class="loading hidden">
+            <div class="spinner"></div>
+            <span>正在将 PDF 转换为图片，请稍候…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ 步骤 2 ════ -->
+    <div class="step" id="step2">
+      <div class="step-dot">2</div>
+      <div class="step-card disabled" id="step2Card">
+        <span class="step-badge">STEP 02</span>
+        <h2>图片转换结果</h2>
+        <div id="step2Content">
+          <p class="placeholder">请先完成步骤一</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ 步骤 3 ════ -->
+    <div class="step" id="step3">
+      <div class="step-dot">3</div>
+      <div class="step-card disabled" id="step3Card">
+        <span class="step-badge">STEP 03</span>
+        <h2>AI 解析 &amp; 导出 Excel</h2>
+        <div id="step3Content">
+          <p class="placeholder">请先完成步骤一</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let selectedFiles = [];
+
+  /* ── 文件选择 ── */
+  document.getElementById("fileInput").addEventListener("change", function (e) {
+    selectedFiles = Array.from(e.target.files);
+    renderFileList();
+  });
+
+  /* ── 拖拽 ── */
+  const uploadArea = document.getElementById("uploadArea");
+  uploadArea.addEventListener("dragover",  e => { e.preventDefault(); uploadArea.classList.add("dragover"); });
+  uploadArea.addEventListener("dragleave", ()  => uploadArea.classList.remove("dragover"));
+  uploadArea.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadArea.classList.remove("dragover");
+    selectedFiles = Array.from(e.dataTransfer.files).filter(f => f.name.toLowerCase().endsWith(".pdf"));
+    renderFileList();
+  });
+
+  function renderFileList() {
+    const list = document.getElementById("fileList");
+    const btn  = document.getElementById("uploadBtn");
+    if (!selectedFiles.length) { list.innerHTML = ""; btn.disabled = true; return; }
+    list.innerHTML = selectedFiles.map(f => `
+      <div class="file-item">
+        <span>📄</span>
+        <span>${escHtml(f.name)}</span>
+        <span class="file-size">${(f.size / 1024 / 1024).toFixed(1)} MB</span>
+      </div>`).join("");
+    btn.disabled = false;
+  }
+
+  /* ── 上传 ── */
+  async function uploadFiles() {
+    if (!selectedFiles.length) return;
+    setStep1Loading(true);
+
+    const fd = new FormData();
+    selectedFiles.forEach(f => fd.append("pdfs", f));
+
+    try {
+      const res  = await fetch("/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      setStep1Loading(false);
+
+      if (data.error) { alert("上传失败：" + data.error); setStep1Loading(false, true); return; }
+
+      markDone("step1");
+      renderStep2(data.results);
+    } catch (e) {
+      setStep1Loading(false, true);
+      alert("上传出错：" + e.message);
+    }
+  }
+
+  function setStep1Loading(on, resetBtn) {
+    document.getElementById("uploadLoading").classList.toggle("hidden", !on);
+    document.getElementById("uploadBtn").disabled = on;
+    if (resetBtn) document.getElementById("uploadBtn").disabled = false;
+  }
+
+  /* ── 步骤 2 渲染 ── */
+  function renderStep2(results) {
+    const card    = document.getElementById("step2Card");
+    const content = document.getElementById("step2Content");
+    document.getElementById("step2").classList.add("active");
+    card.classList.remove("disabled");
+
+    let html = "";
+    results.forEach(r => {
+      if (r.error) {
+        html += `<p style="color:#ef4444;font-size:13px">❌ ${escHtml(r.pdf_name)}：${escHtml(r.error)}</p>`;
+        return;
+      }
+      html += `
+        <div class="folder-notice">
+          📁 <strong>${escHtml(r.pdf_name)}</strong>
+          &nbsp;共转换 <strong>${r.total_pages}</strong> 页，已保存至
+          <code>${escHtml(r.folder)}</code>
+        </div>`;
+      if (r.preview_urls && r.preview_urls.length) {
+        html += `<div class="image-grid">`;
+        r.preview_urls.forEach((url, i) => {
+          html += `
+            <div class="image-card">
+              <img src="${url}" alt="第${i+1}页" loading="lazy" />
+              <div class="image-card-label">第 ${i+1} 页（预览）</div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+    });
+
+    content.innerHTML = html;
+    activateStep3();
+    document.getElementById("step2").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ── 步骤 3 激活 ── */
+  function activateStep3() {
+    const card    = document.getElementById("step3Card");
+    const content = document.getElementById("step3Content");
+    document.getElementById("step3").classList.add("active");
+    card.classList.remove("disabled");
+
+    content.innerHTML = `
+      <p style="font-size:13px;color:#555;margin-bottom:16px">
+        点击下方按钮，AI 将逐页读取图片内容并汇总写入 Excel。
+      </p>
+      <div class="action-row">
+        <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeImages()">🤖 开始 AI 解析</button>
+        <div id="analyzeLoading" class="loading hidden">
+          <div class="spinner"></div>
+          <span>AI 正在解析图片，可能需要几分钟，请耐心等待…</span>
+        </div>
+      </div>
+      <div id="analyzeResult"></div>`;
+  }
+
+  /* ── AI 解析 ── */
+  async function analyzeImages() {
+    document.getElementById("analyzeBtn").disabled = true;
+    document.getElementById("analyzeLoading").classList.remove("hidden");
+
+    try {
+      const res  = await fetch("/analyze", { method: "POST" });
+      const data = await res.json();
+      document.getElementById("analyzeLoading").classList.add("hidden");
+
+      if (!data.success) { alert("解析失败"); document.getElementById("analyzeBtn").disabled = false; return; }
+
+      markDone("step3");
+      renderAnalyzeResult(data.preview);
+    } catch (e) {
+      document.getElementById("analyzeLoading").classList.add("hidden");
+      document.getElementById("analyzeBtn").disabled = false;
+      alert("解析出错：" + e.message);
+    }
+  }
+
+  /* ── 解析结果渲染 ── */
+  function renderAnalyzeResult(preview) {
+    const result = document.getElementById("analyzeResult");
+
+    let html = "";
+    if (preview && preview.length) {
+      html += `<div style="margin-top:20px">
+        <p style="font-size:12px;color:#9ca3af;margin-bottom:14px">以下为部分内容预览（每份 PDF 展示前 2 页）</p>`;
+      preview.forEach(item => {
+        html += `<div class="pdf-result">
+          <div class="pdf-result-title">📋 ${escHtml(item.pdf_name)}</div>`;
+        item.pages.forEach(pg => {
+          html += `<div class="page-label">第 ${pg.page} 页内容（预览）</div>
+            <div class="page-content">${escHtml(pg.content)}</div>`;
+        });
+        html += `</div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `
+      <div class="download-banner">
+        <p>✅ Excel 已生成，包含所有 PDF 的完整解析内容</p>
+        <a href="/download" class="btn btn-green" download>⬇️ 下载 Excel 文件</a>
+      </div>`;
+
+    result.innerHTML = html;
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ── 工具 ── */
+  function markDone(stepId) {
+    const el = document.getElementById(stepId);
+    el.classList.remove("active");
+    el.classList.add("done");
+    el.querySelector(".step-dot").textContent = "";
+    const badge = el.querySelector(".step-badge");
+    if (badge) badge.style.color = "";
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>

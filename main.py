@@ -2,19 +2,24 @@ import os
 import sys
 import base64
 import json
-import requests
 import openpyxl
 from openpyxl.styles import Alignment
 from PIL import Image
 import io
+from openai import OpenAI
 
 # 导入PDF转图片模块
 import pdf_to_image
 
 # 配置信息
-ARK_API_KEY = "f7aeb2a2-a2cd-493f-b5bf-e2d7d62d75d2"
-API_URL = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
-MODEL_ID = "ep-20250922163156-rm698"
+ARK_API_KEY = "sk-f7485bee592348ce859434005dd6e117"
+MODEL_ID = "qwen3.5-flash"
+
+# 初始化 OpenAI 客户端（兼容阿里云百炼）
+client = OpenAI(
+    api_key=ARK_API_KEY,
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+)
 
 # 图像模型prompt
 IMAGE_MODEL_PROMPT = """
@@ -54,16 +59,12 @@ def extract_info_from_image(image_path):
         # 编码图片为base64
         base64_image = encode_image_to_base64(image_path)
         
-        # 构建API请求
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {ARK_API_KEY}"
-        }
-        
-        payload = {
-            "model": MODEL_ID,
-            "messages": [
+        # 使用 OpenAI SDK 发送请求
+        completion = client.chat.completions.create(
+            model=MODEL_ID,
+            messages=[
                 {
+                    "role": "user",
                     "content": [
                         {
                             "type": "image_url",
@@ -75,35 +76,24 @@ def extract_info_from_image(image_path):
                             "type": "text",
                             "text": IMAGE_MODEL_PROMPT
                         }
-                    ],
-                    "role": "user"
+                    ]
                 }
             ]
-        }
-        
-        # 发送请求
-        response = requests.post(API_URL, headers=headers, data=json.dumps(payload))
-        response_data = response.json()
+        )
         
         # 提取回复内容
-        if 'choices' in response_data and len(response_data['choices']) > 0:
-            content = response_data['choices'][0]['message']['content']
-            
-            # 尝试从content中提取纯文本
-            if isinstance(content, str):
-                return content
-            elif isinstance(content, list):
-                extracted_text = []
-                for item in content:
-                    if isinstance(item, dict) and item.get('type') == 'text' and 'text' in item:
-                        extracted_text.append(item['text'])
-                return "\n".join(extracted_text) if extracted_text else ""
-            else:
-                print(f"API返回内容格式未知: {type(content)}")
-                return str(content) # Fallback
+        content = completion.choices[0].message.content
+        if isinstance(content, str):
+            return content
+        elif isinstance(content, list):
+            extracted_text = []
+            for item in content:
+                if isinstance(item, dict) and item.get('type') == 'text' and 'text' in item:
+                    extracted_text.append(item['text'])
+            return "\n".join(extracted_text) if extracted_text else ""
         else:
-            print(f"API响应错误: {response_data}")
-            return None
+            print(f"API返回内容格式未知: {type(content)}")
+            return str(content)
     except Exception as e:
         print(f"提取信息时出错: {str(e)}")
         return None
